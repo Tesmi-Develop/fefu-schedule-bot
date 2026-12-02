@@ -99,12 +99,13 @@ public class ImageService
 
     private Stream RenderWinterBackground(DateTime dateTime, SKBitmap scheduleBitmap)
     {
-        using var backgroundBitmap = SKBitmap.Decode("Assets/Winter/background.png");
+        using var backBitmap = SKBitmap.Decode("Assets/Winter/background.png");
+        using var overlayBitmap = SKBitmap.Decode("Assets/Winter/overlay.png");
 
         return RenderWithBackgrounds(
             scheduleBitmap: scheduleBitmap,
-            backBitmap: backgroundBitmap,
-            overlayBitmap: null,
+            backBitmap: backBitmap,
+            overlayBitmap: overlayBitmap,
             backgroundScale: 0.7f,
             scheduleScale: 1.0f,
             anchorX: 0.5f,

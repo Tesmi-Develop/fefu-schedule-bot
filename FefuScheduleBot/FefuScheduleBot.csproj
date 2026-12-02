@@ -54,6 +54,10 @@
       <Content Include="Assets\Summer\overlay.png">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </Content>
+      <None Remove="Assets\Winter\overlay.png" />
+      <Content Include="Assets\Winter\overlay.png">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </Content>
     </ItemGroup>
 
 </Project>
