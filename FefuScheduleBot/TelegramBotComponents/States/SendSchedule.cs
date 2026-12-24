@@ -34,7 +34,7 @@ public class SendSchedule : IChainState
     
     private async Task<bool> TrySendScheduleFromCache(Week week, string[] subgroups, CallbackQuery callbackQuery)
     {
-        var scheduleCache = await _cacheService.GetScheduleCacheWitoutCash(week, subgroups);
+        var scheduleCache = await _cacheService.GetScheduleCacheWithoutCash(week, subgroups);
         if (scheduleCache is null)
             return false;
         

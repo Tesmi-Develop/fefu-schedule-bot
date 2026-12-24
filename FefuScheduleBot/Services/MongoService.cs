@@ -74,4 +74,36 @@ public sealed class MongoService : IInitializable
     {
        return ((IMongoCollection<T>)_collections[typeof(T)]).Find(schema => schema.Id == id).FirstOrDefault() is not null;
     }
+    
+    public async Task<bool> DeleteAsync<T>(string id, CancellationToken cancellationToken = default) where T : Schema
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return false;
+
+        if (!_collections.TryGetValue(typeof(T), out var rawCollection))
+            return false;
+
+        var collection = (IMongoCollection<T>)rawCollection;
+        var result = await collection.DeleteOneAsync(schema => schema.Id == id, cancellationToken);
+
+        _dataWrappers.Remove(id);
+
+        return result.DeletedCount > 0;
+    }
+
+    public bool Delete<T>(string id) where T : Schema
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return false;
+
+        if (!_collections.TryGetValue(typeof(T), out var rawCollection))
+            return false;
+
+        var collection = (IMongoCollection<T>)rawCollection;
+        var result = collection.DeleteOne(schema => schema.Id == id);
+
+        _dataWrappers.Remove(id);
+
+        return result.DeletedCount > 0;
+    }
 }

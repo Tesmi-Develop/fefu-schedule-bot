@@ -77,7 +77,7 @@ public class CacheService : IInitializable
         return null;
     }
     
-    public async Task<ScheduleCache?> GetScheduleCacheWitoutCash(Week week, string[] selectedGroups)
+    public async Task<ScheduleCache?> GetScheduleCacheWithoutCash(Week week, string[] selectedGroups)
     {
         if (_database is null)
             return null;

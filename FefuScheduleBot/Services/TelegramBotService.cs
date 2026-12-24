@@ -24,6 +24,7 @@ public class TelegramBotService : IInitializable, IStartable
     [Dependency] private readonly EventBus _eventBus = null!;
     [Dependency] private readonly Logger _logger = null!;
     
+    private readonly TaskCompletionSource _clientReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Dictionary<string, (ICommand, CommandAttribute)> _commands = new();
     private CancellationTokenSource _cancellationToken = null!;
     private string[] _excludeList = [];
@@ -51,6 +52,13 @@ public class TelegramBotService : IInitializable, IStartable
         await InitializeCommandsAsync(token);
         var me = await Client.GetMe(cancellationToken: token);
         _logger.Info($"@{me.Username} is running...");
+        
+        _clientReady.TrySetResult();
+    }
+    
+    public async Task WaitForClientAsync(CancellationToken cancellationToken = default)
+    {
+        await _clientReady.Task.WaitAsync(cancellationToken);
     }
     
     private static Dictionary<string, (ICommand Command, CommandAttribute Attribute)> GetCommands(
@@ -196,15 +204,18 @@ public class TelegramBotService : IInitializable, IStartable
         }
     }
 
-    public async Task SendSafeMessage(ChatId chatId, string messageText)
+    public async Task<bool> SendSafeMessage(ChatId chatId, string messageText)
     {
         try
         {
+            await WaitForClientAsync();
             await Client.SendMessage(chatId, messageText);
+            return true;
         }
         catch (Exception e)
         {
             _logger.Error(e.ToString());
+            return false;
         }
     }
 
