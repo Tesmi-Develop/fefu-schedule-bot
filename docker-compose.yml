@@ -5,8 +5,6 @@
       dockerfile: Dockerfile
     container_name: fefu-bot
     restart: always
-    ports:
-      - 127.0.0.1:27017:27017
     depends_on:
       - mongodb
       - redis-server
@@ -19,6 +17,8 @@
     image: mongo:latest
     container_name: fefu-bot-mongo
     restart: always
+    ports:
+      - 127.0.0.1:27017:27017
     volumes:
       - mongo_data:/data/db
 
