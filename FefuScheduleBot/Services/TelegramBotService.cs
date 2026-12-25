@@ -251,9 +251,17 @@ public class TelegramBotService : IInitializable, IStartable
         await request.Process(this, id);
     }
     
-    public async Task StartSettingsRequest(ChatId id, long userId)
+    public async Task StartSubgroupsRequest(ChatId id, long userId)
     {
-        var request = new SettingsState();
+        var request = new SubgroupsState();
+        _container.Inject(request);
+        
+        await request.Start(this, id, userId);
+    }
+    
+    public async Task StartAutoScheduleRequest(ChatId id, long userId)
+    {
+        var request = new AutoScheduleState();
         _container.Inject(request);
         
         await request.Start(this, id, userId);

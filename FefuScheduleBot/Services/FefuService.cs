@@ -171,6 +171,35 @@ public class FefuService : IInitializable
         return new Schedule(week, events);
     }
 
+    public DateTime GetNextSendDateTime(
+        DateTime utcNow,
+        DayOfWeek targetDayOfWeek,
+        TimeOnly sendTime)
+    {
+        var normalizedNowUtc = DateTime.SpecifyKind(utcNow, DateTimeKind.Utc);
+        var localNow = TimeZoneInfo.ConvertTimeFromUtc(normalizedNowUtc, _localTimeZone);
+
+        var localCandidate = new DateTime(
+            DateOnly.FromDateTime(localNow),
+            sendTime,
+            DateTimeKind.Unspecified);
+
+        var daysUntilTarget = ((int)targetDayOfWeek - (int)localNow.DayOfWeek + 7) % 7;
+        localCandidate = localCandidate.AddDays(daysUntilTarget);
+
+        if (localCandidate <= localNow)
+            localCandidate = localCandidate.AddDays(7);
+
+        return TimeZoneInfo.ConvertTimeToUtc(localCandidate, _localTimeZone);
+    }
+    
+    public DateTime GetNextSendDateTime(
+        DayOfWeek targetDayOfWeek,
+        TimeOnly sendTime)
+    {
+        return GetNextSendDateTime(DateTime.UtcNow, targetDayOfWeek, sendTime);
+    }
+    
     public Schedule FilterBySubgroups(Schedule schedule, string[] subgroups)
     {
         return schedule.UseSubgroups(subgroups, _config.CommonDisciplines);

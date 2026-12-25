@@ -5,8 +5,8 @@ using Telegram.Bot.Types;
 
 namespace FefuScheduleBot.TelegramBotComponents.Commands;
 
-[Command("settings", "Настроить подгруппы", CommandPriority.Default)]
-public class SettingsCommand : ICommand
+[Command("subgroups", "Настроить подгруппы", CommandPriority.Default)]
+public class SubgroupsCommand : ICommand
 {
     public Task Execute(Message message, DependenciesContainer container)
     {
@@ -14,6 +14,6 @@ public class SettingsCommand : ICommand
             return Task.CompletedTask;
         
         var telegramBotService = container.Resolve<TelegramBotService>();
-        return telegramBotService.StartSettingsRequest(message.Chat, message.From.Id);
+        return telegramBotService.StartSubgroupsRequest(message.Chat, message.From.Id);
     }
 }

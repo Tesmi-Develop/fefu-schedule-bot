@@ -23,7 +23,7 @@ public class MyScheduleCommand : ICommand
 
         if (userSetting.Data.Subgroups.Count == 0)
         {
-            telegramBotService.Client.SendMessage(message.Chat, "Вы не выбрали подгруппы. Воспользуйтесь командой /settings");
+            telegramBotService.Client.SendMessage(message.Chat, "Вы не выбрали подгруппы. Воспользуйтесь командой /subgroups");
             return Task.CompletedTask;
         }
 

@@ -10,7 +10,7 @@ using Telegram.Bot.Types.ReplyMarkups;
 namespace FefuScheduleBot.TelegramBotComponents.States;
 
 [State]
-public class SettingsState : IChainState
+public class SubgroupsState : IChainState
 {
     [Dependency] private readonly TelegramBotService _botService = null!;
     [Dependency] private readonly MongoService _mongoService = null!;
@@ -32,7 +32,7 @@ public class SettingsState : IChainState
                 {
                     var buttonName = _config.Subgroups[i + index];
                     var status = statuses.GetValueOrDefault(buttonName, false);
-                    var callbackData = generator.GenerateTransferStateData<SettingsState>($"Id={buttonName}&Status={status}");
+                    var callbackData = generator.GenerateTransferStateData<SubgroupsState>($"Id={buttonName}&Status={status}");
                     
                     return InlineKeyboardButton.WithCallbackData($"{(status ? "✅" : "❌")} {buttonName}", callbackData);
                 })

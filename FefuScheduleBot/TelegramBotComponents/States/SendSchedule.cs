@@ -20,31 +20,31 @@ public class SendSchedule : IChainState
     [Dependency] private readonly Config _config = null!;
     [Dependency] private readonly Logger _logger = null!;
 
-    private async Task<bool> TrySendScheduleFromCache(Week week, string[] subgroups, Schedule schedule, CallbackQuery callbackQuery)
+    private async Task<bool> TrySendScheduleFromCache(Week week, string[] subgroups, Schedule schedule, ChatId chatId)
     {
         var scheduleCache = await _cacheService.GetScheduleCache(week, subgroups, schedule);
         if (scheduleCache is null)
             return false;
         
         _logger.Debug($"Sending schedule from cache for week: {week}");
-        await _botService.Client.SendPhoto(callbackQuery.Message!.Chat, new InputFileId(scheduleCache.FileId));
+        await _botService.Client.SendPhoto(chatId, new InputFileId(scheduleCache.FileId));
         
         return true;
     }
     
-    private async Task<bool> TrySendScheduleFromCache(Week week, string[] subgroups, CallbackQuery callbackQuery)
+    private async Task<bool> TrySendScheduleFromCache(Week week, string[] subgroups, ChatId chatId)
     {
         var scheduleCache = await _cacheService.GetScheduleCacheWithoutCash(week, subgroups);
         if (scheduleCache is null)
             return false;
         
         _logger.Debug($"Sending schedule from cache for week: {week}");
-        await _botService.Client.SendPhoto(callbackQuery.Message!.Chat, new InputFileId(scheduleCache.FileId));
+        await _botService.Client.SendPhoto(chatId, new InputFileId(scheduleCache.FileId));
         
         return true;
     }
 
-    private async Task SendNewSchedule(Week week, Schedule schedule, string[] subgroups, CallbackQuery callbackQuery)
+    private async Task SendNewSchedule(Week week, Schedule schedule, string[] subgroups, ChatId chatId)
     {
         var fileName = $"Расписание {_fefuService.LocalTime.ToStringWithCulture("d")}.xlsx";
         
@@ -57,7 +57,7 @@ public class SendSchedule : IChainState
         await tableImage.CopyToAsync(resultStream);
 
         resultStream.Position = 0;
-        var message = await _botService.Client.SendPhoto(callbackQuery.Message!.Chat, InputFile.FromStream(resultStream, fileName));
+        var message = await _botService.Client.SendPhoto(chatId, InputFile.FromStream(resultStream, fileName));
         var fileId = message.Photo?.LastOrDefault()?.FileId;
 
         if (fileId is not null)
@@ -66,7 +66,7 @@ public class SendSchedule : IChainState
         _logger.Info("Sent new schedule");
     }
     
-    private async Task StartSending(WeekType weekType, string[] subgroups, CallbackQuery callbackQuery)
+    public async Task StartSending(WeekType weekType, string[] subgroups, ChatId chat)
     {
         var week = _fefuService.GetStudyWeek(weekType);
         Schedule schedule;
@@ -78,20 +78,20 @@ public class SendSchedule : IChainState
         }
         catch (Exception e)
         {
-            await _botService.SendSafeMessage(callbackQuery.Message!.Chat,
+            await _botService.SendSafeMessage(chat,
                 "Не удалось получить новое расписание. Попытка вернуть расписание из кеша");
             
-            if (await TrySendScheduleFromCache(week, subgroups, callbackQuery))
+            if (await TrySendScheduleFromCache(week, subgroups, chat))
                 return;
 
             throw;
         }
 
-        if (await TrySendScheduleFromCache(week, subgroups, schedule, callbackQuery))
+        if (await TrySendScheduleFromCache(week, subgroups, schedule, chat))
             return;
 
         _logger.Debug($"Cache miss for week {week}. Generating and sending a new schedule");
-        await SendNewSchedule(week, schedule, subgroups, callbackQuery);
+        await SendNewSchedule(week, schedule, subgroups, chat);
     }
     
     public async Task Process(TelegramBotService generator, CallbackQuery callbackQuery, string data)
@@ -108,7 +108,7 @@ public class SendSchedule : IChainState
 
         try
         {
-            await StartSending(weekType, subgroups, callbackQuery);
+            await StartSending(weekType, subgroups, callbackQuery.Message!.Chat);
         }
         catch (Exception e)
         {
